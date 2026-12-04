@@ -11,11 +11,15 @@ const acts = [
   },
   {
     title: "The Dowry Prohibition Act, 1961",
-    description: "This Act prohibits the giving or taking of dowry at or before or any time after the marriage from women."
+    description: "This Act prohibits giving or taking dowry in connection with a marriage."
   },
   {
     title: "The Indecent Representation of Women (Prohibition) Act, 1986",
     description: "This Act prohibits indecent representation of women through advertisements or in publications, writings, paintings, figures or in any other manner."
+  },
+  {
+    title: "The Bharatiya Nyaya Sanhita, 2023",
+    description: "India's criminal code, in force since 1 July 2024 (replacing the IPC). It covers offences against women such as sexual offences, stalking, voyeurism, acid attacks and cruelty by a husband or his relatives."
   },
   {
     title: "The Immoral Traffic (Prevention) Act, 1956",
@@ -25,6 +29,9 @@ const acts = [
 
 const SafetyActs = () => {
   return (
+    <div>
+    <h2 className="text-2xl font-bold mb-1 text-pink-600">Safety Acts</h2>
+    <p className="text-sm text-gray-600 mb-4">General information only, not legal advice. For help with your case call 181 or contact a lawyer / legal services authority.</p>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {acts.map((act, index) => (
         <div key={index} className="bg-white rounded-lg shadow-md p-6 transition-transform duration-300 ease-in-out transform hover:scale-105">
@@ -35,6 +42,7 @@ const SafetyActs = () => {
           <p className="text-gray-600">{act.description}</p>
         </div>
       ))}
+    </div>
     </div>
   )
 }

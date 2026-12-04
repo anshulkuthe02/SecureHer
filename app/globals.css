@@ -2,6 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 10%;
+    --primary: 333 71% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 330 40% 96%;
+    --secondary-foreground: 240 10% 10%;
+    --muted: 330 30% 96%;
+    --muted-foreground: 240 4% 40%;
+    --accent: 330 40% 94%;
+    --accent-foreground: 240 10% 10%;
+    --destructive: 0 84% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 330 20% 88%;
+    --input: 330 20% 88%;
+    --ring: 333 71% 51%;
+    --radius: 0.5rem;
+    --chart-1: 333 71% 51%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5% 26%;
+    --sidebar-primary: 333 71% 51%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 5% 96%;
+    --sidebar-accent-foreground: 240 6% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 333 71% 51%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -12,19 +59,13 @@
   to { transform: translateY(0); opacity: 1; }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out;
-}
+.animate-fade-in { animation: fadeIn 0.5s ease-out; }
+.animate-slide-in { animation: slideIn 0.5s ease-out; }
+.animate-fade-in-up { animation: slideIn 0.5s ease-out; }
 
-.animate-slide-in {
-  animation: slideIn 0.5s ease-out;
-}
+.hover-scale { transition: transform 0.3s ease-in-out; }
+.hover-scale:hover { transform: scale(1.05); }
 
-.hover-scale {
-  transition: transform 0.3s ease-in-out;
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-slide-in, .animate-fade-in-up { animation: none; }
 }
-
-.hover-scale:hover {
-  transform: scale(1.05);
-}
-

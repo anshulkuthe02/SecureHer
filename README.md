@@ -1,247 +1,111 @@
-# SecureHer – Women's Safety & Emergency Assistance Platform
+# SecureHer 🛡️
 
-**SecureHer** is a women's safety web application designed to provide accessible emergency assistance, safety resources, and personal security tools through a single platform.
+A mobile-first women's-safety web app that puts **SOS, live-location sharing, emergency contacts, evidence recording, a fake incoming call, helplines and safety resources** in one place.
 
-The application brings together emergency SOS assistance, emergency contact management, location-based services, audio/video recording, and safety awareness resources to help users respond to potentially unsafe situations.
-
----
-
-## Key Features
-
-### 1. Emergency SOS
-
-- Dedicated SOS button for triggering an emergency alert.
-- Device shake detection to initiate an SOS action.
-- Emergency alert notifications within the application.
-
-### 2. Emergency Services Locator
-
-- Displays the user's current location using browser geolocation.
-- Google Maps integration for displaying location.
-- Emergency services section for discovering nearby assistance.
-
-### 3. Emergency Contact Management
-
-- Add and manage personal emergency contacts.
-- Store contact names and phone numbers.
-- Delete saved contacts whenever required.
-- Persistent local storage using IndexedDB.
-
-### 4. Audio & Video Recording
-
-- Record audio and video through the device camera and microphone.
-- Save recordings locally in the browser.
-- View and delete previously saved recordings.
-
-### 5. Fake Caller
-
-- Activate a simulated incoming call experience.
-- Customize caller name and phone number.
-- Set a preferred date and time for a simulated call.
-
-### 6. Emergency Helpline Directory
-
-- Access a directory of emergency helpline information.
-
-### 7. AI Assistant
-
-- Integrated floating chat interface.
-- Provides basic safety-related responses and guidance.
-
-### 8. Safety Awareness Resources
-
-- Safety acts and awareness information.
-- Self-defense resources.
-- Support and counseling interface.
-
-### 9. User Profile
-
-- Registration and login interfaces.
-- User profile information.
-- Dashboard for accessing different safety features.
+> **Read this first:** SecureHer is a front-end only app. It has **no backend, no SMS gateway and no police integration**. When you trigger SOS, the app prepares the message and location link and hands it to *your phone* (call 112, send SMS, WhatsApp/share). It never claims to have notified anyone by itself. In a real emergency always call **112**.
 
 ---
 
-## Tech Stack
+## 1. The problem
 
-| Technology              | Purpose                       |
-| ----------------------- | ----------------------------- |
-| Next.js 14              | React framework               |
-| React 18                | User interface                |
-| TypeScript              | Type-safe development         |
-| Tailwind CSS            | Styling and responsive design |
-| Shadcn/UI               | UI components                 |
-| Lucide React            | Icons                         |
-| IndexedDB (idb)         | Local data storage            |
-| Google Maps API         | Maps and location display     |
-| Browser Geolocation API | Current location access       |
-| MediaRecorder API       | Audio/video recording         |
+Many women feel unsafe while commuting, walking at night, using cabs, or even at home. In a crisis there is no time to unlock a phone, find a number, type a location and ask for help. Information (helplines, laws, what to do) is scattered, and tools that need accounts, servers or installs are slow to reach.
 
----
+## 2. What SecureHer solves
 
-## Project Structure
+| Problem | How SecureHer helps |
+|---|---|
+| Reaching help fast | One big SOS button (or shake the phone) → 5 s cancel window → **Call 112**, **text contacts with live location**, share, record |
+| Telling people where you are | A Google Maps link with your coordinates is built into every SOS / "Share Location" message |
+| Uncomfortable or unsafe situation | **Fake Call**: realistic incoming-call screen with ringtone, vibration and a spoken line |
+| Evidence | **Audio / video recording** saved privately on the device, downloadable |
+| Not knowing who to call | **Helpline directory** with tap-to-call (112, 100, 181, 1091, 102, 101, 1930, 1098) |
+| Not knowing your rights | **Safety Acts** summary of key Indian laws |
+| Finding help nearby / safer routes | **Emergency Services** page: map of your position, nearby police / hospitals / pharmacies, directions with safety tips |
+| Privacy fears | Everything is stored **only on your device** (localStorage + IndexedDB) |
 
-```text
-SecureHer/
-│
-├── app/
-│   ├── components/
-│   │   ├── AudioVideoRecording.tsx
-│   │   ├── EmergencyContacts.tsx
-│   │   ├── EmergencyServices.tsx
-│   │   ├── FakeCaller.tsx
-│   │   ├── FloatingChatbot.tsx
-│   │   ├── HelplineDirectory.tsx
-│   │   ├── Profile.tsx
-│   │   ├── SafetyActs.tsx
-│   │   ├── SelfDefense.tsx
-│   │   ├── Sidebar.tsx
-│   │   ├── SOSAlert.tsx
-│   │   ├── SupportBoxes.tsx
-│   │   ├── Header.tsx
-│   │   └── Footer.tsx
-│   │
-│   ├── dashboard/
-│   │   └── page.tsx
-│   │
-│   ├── login/
-│   │   └── page.tsx
-│   │
-│   ├── register/
-│   │   └── page.tsx
-│   │
-│   ├── lib/
-│   │   └── db.ts
-│   │
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
-│
-├── components/
-│   └── ui/
-│
-├── hooks/
-├── lib/
-├── public/
-│
-├── package.json
-├── next.config.mjs
-├── tailwind.config.ts
-├── tsconfig.json
-└── README.md
+## 3. Features
+
+- **SOS** – big button, 5-second cancel countdown, then: call 112, SMS all contacts (prefilled with location), share via any app, copy message, jump to recording
+- **Shake-to-SOS** – on phones with motion sensors (iPhone asks permission once)
+- **Emergency contacts** – add / delete, tap to call or text, phone validation
+- **Share location** – native share sheet → SMS to contacts → copy link (fallback order)
+- **Fake caller** – schedule (5 s / 30 s / 1 min / 5 min / custom time), ringtone generated in the browser, accept/decline, call timer
+- **Recording** – video or audio-only, timer, playback, download, delete
+- **Emergency services locator** – OpenStreetMap view (no API key), address lookup, Google Maps links for nearby help and directions
+- **Safety tips assistant** – built-in rule-based helper (followed, cabs, walking alone, harassment, domestic violence, cyber-crime) with Call 112 / Open SOS buttons. *Not an AI model and not a live person.*
+- **Helplines, Safety Acts, Self-defense** resources
+- **Local accounts** – register / login / logout, password stored as a salted PBKDF2 hash, "delete my data" button
+
+## 4. How it works (one workflow)
+
+```
+Open app ──► Register (once) ──► Dashboard
+                                   │
+        Add emergency contacts ◄───┤
+                                   │
+   Danger! ──► press SOS (or shake phone)
+                │
+                ├─► 5-second countdown ──► "Cancel – I'm safe"  (stops here)
+                ▼
+        App reads contacts (IndexedDB) + GPS location
+                ▼
+   Builds message: "EMERGENCY! I need help – <name>. Location: <maps link>"
+                │
+                ├─► [Call 112]          opens the phone dialer
+                ├─► [Text my contacts]  opens SMS app, prefilled – you press send
+                ├─► [Share…]            WhatsApp / any app
+                └─► [Record evidence]   camera / mic → saved on device
 ```
 
----
+## 5. Tech stack
 
-## Installation & Setup
+- **Next.js 14** (App Router), **React 18**, **TypeScript**
+- **Tailwind CSS**, **shadcn/ui** (Radix), **lucide-react** icons
+- **IndexedDB** via `idb` (contacts, recordings) and **localStorage** (profile, session)
+- Browser APIs: Geolocation, DeviceMotion, MediaRecorder, Web Audio, Web Share, Vibration, SpeechSynthesis
+- **OpenStreetMap** embed + Nominatim reverse geocoding (no API key)
+- One server route: `app/api/contact` (contact form)
 
-Follow these steps to run SecureHer locally.
+## 6. Project structure
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/SecureHer.git
+```
+app/
+  layout.tsx            root layout + toast container
+  page.tsx              redirects to /dashboard or /register
+  register/  login/     auth pages (shared form: components/AuthForm.tsx)
+  dashboard/page.tsx    main screen, auth guard, global shake + SOS overlay
+  components/           feature components (SOSAlert, SOSOverlay, FakeCaller, ...)
+  api/contact/route.ts  contact-form endpoint
+  lib/db.ts             IndexedDB setup
+components/ui/          shadcn/ui primitives
+hooks/                  use-toast, use-shake-detection
+lib/                    auth.ts (local accounts), sos.ts (SOS helpers), utils.ts
+public/                 logo and placeholder images
 ```
 
-### 2. Navigate to the project directory
+## 7. Run it locally
 
-```bash
-cd SecureHer
-```
-
-### 3. Install dependencies
+Requirements: **Node.js 18.18+** and npm.
 
 ```bash
 npm install
+npm run dev        # http://localhost:3000
 ```
 
-### 4. Configure environment variables
+Production build: `npm run build` then `npm start`. No environment variables are needed.
 
-Create a `.env.local` file in the root directory.
+**Testing on a phone:** geolocation, camera/mic and password hashing need a *secure context*. Use `http://localhost` on the same computer, or deploy to Vercel (https). A plain `http://192.168.x.x` address will not work for these features.
 
-Add your Google Maps API key:
+## 8. Using the app
 
-```env
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
-```
+1. **Register** with name, email, mobile and a password (6+ characters). Data stays on this device.
+2. Open **Contacts** and add at least one trusted person.
+3. On a phone allow **location** (and motion access on iPhone for shake-to-SOS).
+4. Press **SOS** (or shake) → wait 5 s or tap *Continue now* → Call 112 / Text contacts / Share / Record.
+5. Set up **Fake Call** *before* you need it: caller name + time; keep the tab open with sound on.
+6. **Recording**: choose Video or Audio only; stop to save; download from the list.
+7. **Logout / Delete my data** are in the Profile tab.
 
-Enable the required Google Maps APIs in your Google Cloud project.
+## 9. Disclaimer
 
-### 5. Start the development server
-
-```bash
-npm run dev
-```
-
-### 6. Open the application
-
-Visit:
-
-```text
-http://localhost:3000
-```
-
----
-
-## Data Storage
-
-SecureHer currently uses browser-based storage for selected application data.
-
-- **IndexedDB:** Stores emergency contacts and audio/video recordings.
-- **LocalStorage:** Stores basic user registration information.
-- **Browser APIs:** Access device location, camera, and microphone with user permission.
-
-Data stored through these browser mechanisms is local to the user's browser and is not automatically synchronized with a remote server.
-
----
-
-## Future Enhancements
-
-The following improvements can help evolve SecureHer into a more comprehensive and production-ready safety platform.
-
-- Real-time SOS notifications through SMS, email, and push notifications.
-- Live location sharing with trusted emergency contacts.
-- GPS-based route monitoring and safer route recommendations.
-- Integration with verified police stations, hospitals, and emergency services.
-- Automated emergency audio/video evidence capture and secure cloud storage.
-- AI-powered emergency assistance and intelligent threat detection.
-- Secure authentication and encrypted user data management.
-- Multilingual support and accessibility improvements.
-- Integration with official emergency response systems.
-
----
-
-## Important Note
-
-SecureHer is currently a prototype. Some features, including actual emergency notifications, automatic emergency response, live location sharing, and real-time emergency service discovery, require additional backend services and integrations.
-
-The application should not be relied upon as a replacement for official emergency services.
-
----
-
-## Contributing
-
-Contributions, suggestions, and improvements are welcome!
-
-1. Fork the repository.
-2. Create a new feature branch.
-3. Commit your changes.
-4. Push your branch.
-5. Open a Pull Request.
-
-```bash
-git checkout -b feature/your-feature-name
-git add .
-git commit -m "Add: your feature description"
-git push origin feature/your-feature-name
-```
-
----
-
-## Our Mission
-
-We believe that safety, accessibility, and timely assistance should be available to everyone.
-
-**SecureHer aims to leverage technology to create a safer environment by bringing essential safety tools and emergency resources together in one platform.**
-
-_Building technology for a safer tomorrow._
+SecureHer supports, but does not replace, emergency services. The Safety Acts text is general information, not legal advice.

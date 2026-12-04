@@ -1,88 +1,82 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageSquare, Users, Share2 } from 'lucide-react'
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { toast } from "@/components/ui/use-toast"
-import { cn } from "@/lib/utils"
+import { LifeBuoy, HeartHandshake, Share2, Phone } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
+import { toast } from '@/hooks/use-toast'
+import { getContacts, getPosition, mapsLink, smsHref } from '@/lib/sos'
+
+const CallRow = ({ label, number }: { label: string; number: string }) => (
+  <a
+    href={`tel:${number}`}
+    className="flex items-center justify-between rounded-lg border border-pink-200 p-3 hover:bg-pink-50"
+  >
+    <span className="font-medium">{label}</span>
+    <span className="flex items-center gap-2 font-bold text-pink-600">
+      <Phone className="h-4 w-4" /> {number}
+    </span>
+  </a>
+)
 
 const SupportBoxes = () => {
   const [isSharing, setIsSharing] = useState(false)
 
   const shareLocation = async () => {
-    if (!navigator.geolocation) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Geolocation is not supported by your browser"
-      })
-      return
-    }
-
     setIsSharing(true)
     try {
-      const position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject)
-      })
-
-      // In a real app, this would send the location to trusted contacts
-      const location = {
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
-        timestamp: new Date().toISOString()
+      const pos = await getPosition(10_000)
+      if (!pos) {
+        toast({ variant: 'destructive', title: 'Location unavailable', description: 'Allow location access and try again.' })
+        return
       }
-
-      console.log('Location shared:', location)
-      toast({
-        title: "Location Shared",
-        description: "Your location has been shared with your trusted contacts"
-      })
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to get your location"
-      })
+      const text = `My current location: ${mapsLink(pos.coords.latitude, pos.coords.longitude)} (shared via SecureHer)`
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: 'My location', text })
+        } catch {
+          /* cancelled */
+        }
+        return
+      }
+      const contacts = await getContacts()
+      if (contacts.length > 0) {
+        window.location.href = smsHref(contacts.map((c) => c.phone), text)
+        return
+      }
+      await navigator.clipboard.writeText(text)
+      toast({ title: 'Location link copied', description: 'Paste it into any chat to share it.' })
+    } catch {
+      toast({ variant: 'destructive', title: 'Could not share location' })
     } finally {
       setIsSharing(false)
     }
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 animate-fade-in">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 animate-fade-in w-full max-w-4xl">
       <Card className="hover-scale bg-white">
         <CardContent className="p-6 flex flex-col items-center justify-center h-full">
           <Dialog>
             <DialogTrigger asChild>
-              <Button 
-                variant="ghost" 
-                className="w-full h-full flex flex-col items-center justify-center gap-4"
-              >
-                <MessageSquare className="h-8 w-8 text-pink-600" />
+              <Button variant="ghost" className="w-full h-full flex flex-col items-center justify-center gap-4">
+                <LifeBuoy className="h-8 w-8 text-pink-600" />
                 <div className="text-center">
-                  <h3 className="font-semibold mb-1">Chat Support</h3>
-                  <p className="text-sm text-muted-foreground">24/7 Emergency Support</p>
+                  <h3 className="font-semibold mb-1">Get Help Now</h3>
+                  <p className="text-sm text-muted-foreground">24/7 emergency helplines</p>
                 </div>
               </Button>
             </DialogTrigger>
-            <DialogContent className={cn("sm:max-w-[425px]", "bg-white")}>
+            <DialogContent className="sm:max-w-[425px] bg-white">
               <DialogHeader>
-                <DialogTitle>24/7 Chat Support</DialogTitle>
-                <DialogDescription>
-                  Connect with our support team instantly. We're here to help you 24/7.
-                </DialogDescription>
+                <DialogTitle>Call for help</DialogTitle>
+                <DialogDescription>Tap a number to call. All are free to dial from India.</DialogDescription>
               </DialogHeader>
-              <div className="bg-muted p-4 rounded-lg">
-                <p className="text-sm">Support agent will connect with you shortly...</p>
+              <div className="space-y-2">
+                <CallRow label="Emergency (all services)" number="112" />
+                <CallRow label="Women Helpline" number="181" />
+                <CallRow label="Police" number="100" />
               </div>
             </DialogContent>
           </Dialog>
@@ -93,27 +87,22 @@ const SupportBoxes = () => {
         <CardContent className="p-6 flex flex-col items-center justify-center h-full">
           <Dialog>
             <DialogTrigger asChild>
-              <Button 
-                variant="ghost" 
-                className="w-full h-full flex flex-col items-center justify-center gap-4"
-              >
-                <Users className="h-8 w-8 text-pink-600" />
+              <Button variant="ghost" className="w-full h-full flex flex-col items-center justify-center gap-4">
+                <HeartHandshake className="h-8 w-8 text-pink-600" />
                 <div className="text-center">
-                  <h3 className="font-semibold mb-1">One-on-One Session</h3>
-                  <p className="text-sm text-muted-foreground">Schedule a Counseling Session</p>
+                  <h3 className="font-semibold mb-1">Counseling Support</h3>
+                  <p className="text-sm text-muted-foreground">Talk to someone</p>
                 </div>
               </Button>
             </DialogTrigger>
-            <DialogContent className={cn("sm:max-w-[425px]", "bg-white")}>
+            <DialogContent className="sm:max-w-[425px] bg-white">
               <DialogHeader>
-                <DialogTitle>Schedule a Session</DialogTitle>
+                <DialogTitle>Counseling &amp; support</DialogTitle>
                 <DialogDescription>
-                  Book a private counseling session with our experienced professionals.
+                  Online booking isn&apos;t available in this app yet. The Women Helpline can guide you to counseling, legal aid and shelter.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
-                <p className="text-sm">Available time slots will be displayed here...</p>
-              </div>
+              <CallRow label="Women Helpline" number="181" />
             </DialogContent>
           </Dialog>
         </CardContent>
@@ -121,8 +110,8 @@ const SupportBoxes = () => {
 
       <Card className="hover-scale bg-white">
         <CardContent className="p-6 flex flex-col items-center justify-center h-full">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             className="w-full h-full flex flex-col items-center justify-center gap-4"
             onClick={shareLocation}
             disabled={isSharing}
@@ -130,9 +119,7 @@ const SupportBoxes = () => {
             <Share2 className="h-8 w-8 text-pink-600" />
             <div className="text-center">
               <h3 className="font-semibold mb-1">Share Location</h3>
-              <p className="text-sm text-muted-foreground">
-                {isSharing ? 'Sharing...' : 'Share with Trusted Contacts'}
-              </p>
+              <p className="text-sm text-muted-foreground">{isSharing ? 'Getting location…' : 'Send a map link to someone you trust'}</p>
             </div>
           </Button>
         </CardContent>
@@ -142,4 +129,3 @@ const SupportBoxes = () => {
 }
 
 export default SupportBoxes
-
