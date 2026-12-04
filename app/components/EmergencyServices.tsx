@@ -1,129 +1,146 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { MapPin, Navigation, Shield, Hospital } from 'lucide-react'
-import { GoogleMap, LoadScript, Marker, DirectionsRenderer } from '@react-google-maps/api'
+import { useState, useEffect, useCallback } from 'react'
+import { MapPin, Navigation, Shield, Hospital, Pill, RefreshCw, ExternalLink } from 'lucide-react'
+
+type Loc = { lat: number; lng: number }
+
+const NEARBY = [
+  { label: 'Police stations', query: 'police station', icon: Shield },
+  { label: 'Hospitals', query: 'hospital', icon: Hospital },
+  { label: 'Pharmacies', query: 'pharmacy', icon: Pill },
+]
 
 const EmergencyServices = () => {
-  const [location, setLocation] = useState({ lat: 0, lng: 0 })
-  const [address, setAddress] = useState("Loading...")
-  const [activeTab, setActiveTab] = useState('path')
-  const [directions, setDirections] = useState(null)
-  const [nearbyPlaces, setNearbyPlaces] = useState([])
+  const [loc, setLoc] = useState<Loc | null>(null)
+  const [address, setAddress] = useState('Finding your location…')
+  const [tab, setTab] = useState<'nearby' | 'route'>('nearby')
+  const [dest, setDest] = useState('')
+  const [mode, setMode] = useState('walking')
+
+  const locate = useCallback(() => {
+    setAddress('Finding your location…')
+    if (!navigator.geolocation) {
+      setAddress('Location is not supported on this device.')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        const here = { lat: coords.latitude, lng: coords.longitude }
+        setLoc(here)
+        setAddress(`${here.lat.toFixed(5)}, ${here.lng.toFixed(5)}`)
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${here.lat}&lon=${here.lng}`)
+          const d = await r.json()
+          if (d?.display_name) setAddress(d.display_name)
+        } catch {
+          /* keep coordinates */
+        }
+      },
+      () => setAddress('Unable to get your location. Allow location access in your browser and tap Refresh.'),
+      { enableHighAccuracy: true, timeout: 10_000 }
+    )
+  }, [])
 
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const currentLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude
-          }
-          setLocation(currentLocation)
-          fetchAddress(currentLocation)
-          if (activeTab === 'services') {
-            fetchNearbyPlaces(currentLocation)
-          }
-        },
-        () => {
-          setAddress("Unable to retrieve your location")
-        }
-      )
-    }
-  }, [activeTab])
+    locate()
+  }, [locate])
 
-  const fetchAddress = async (location) => {
-    try {
-      const response = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.lat},${location.lng}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
-      )
-      const data = await response.json()
-      if (data.results[0]) {
-        setAddress(data.results[0].formatted_address)
-      }
-    } catch (error) {
-      console.error('Error fetching address:', error)
-    }
-  }
+  const d = 0.006
+  const mapSrc = loc
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${loc.lng - d},${loc.lat - d},${loc.lng + d},${loc.lat + d}&layer=mapnik&marker=${loc.lat},${loc.lng}`
+    : ''
 
-  const fetchNearbyPlaces = async (location) => {
-    // In a real app, you would implement this using the Google Places API
-    // For now, we'll use dummy data
-    const dummyPlaces = [
-      { name: 'Central Police Station', type: 'police', distance: '0.5 km' },
-      { name: 'City Hospital', type: 'hospital', distance: '1.2 km' },
-      { name: 'Women\'s Safety Center', type: 'safety', distance: '0.8 km' },
-    ]
-    setNearbyPlaces(dummyPlaces)
-  }
+  const nearbyUrl = (q: string) =>
+    loc
+      ? `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${loc.lat},${loc.lng},15z`
+      : `https://www.google.com/maps/search/${encodeURIComponent(q + ' near me')}`
 
-  const mapContainerStyle = {
-    width: '100%',
-    height: '400px',
-  }
+  const routeUrl = () =>
+    `https://www.google.com/maps/dir/?api=1${loc ? `&origin=${loc.lat},${loc.lng}` : ''}&destination=${encodeURIComponent(dest)}&travelmode=${mode}`
 
   const tabs = [
-    { id: 'path', label: 'Safest Path', icon: Navigation },
-    { id: 'authority', label: 'Nearby Authority', icon: Shield },
-    { id: 'services', label: 'Emergency Services', icon: Hospital },
+    { id: 'nearby' as const, label: 'Nearby help', icon: Shield },
+    { id: 'route' as const, label: 'Route to destination', icon: Navigation },
   ]
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-lg shadow-md p-6 animate-fade-in">
-        <h2 className="text-2xl font-bold mb-4 text-pink-600">Emergency Services Locator</h2>
-        <div className="mb-4 p-4 bg-gray-50 rounded-lg flex items-center">
-          <MapPin className="text-pink-600 mr-2" />
-          <span className="font-medium">{address}</span>
-        </div>
+    <div className="bg-white rounded-lg shadow-md p-6 animate-fade-in max-w-3xl mx-auto">
+      <h2 className="text-2xl font-bold mb-4 text-pink-600">Emergency Services Locator</h2>
+      <div className="mb-4 p-4 bg-gray-50 rounded-lg flex items-start gap-2">
+        <MapPin className="text-pink-600 mt-0.5 shrink-0" />
+        <span className="font-medium flex-1 break-words text-sm">{address}</span>
+        <button onClick={locate} aria-label="Refresh location" className="text-pink-600 hover:bg-pink-50 p-1 rounded">
+          <RefreshCw size={18} />
+        </button>
+      </div>
 
-        <div className="flex space-x-4 mb-6">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center space-x-2 p-3 rounded-lg transition-all duration-200 ${
-                activeTab === tab.id
-                  ? 'bg-pink-600 text-white shadow-lg'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
+      <div className="flex gap-3 mb-6">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-lg transition-colors ${
+              tab === t.id ? 'bg-pink-600 text-white shadow' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            <t.icon className="h-5 w-5" />
+            <span className="text-sm sm:text-base">{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {mapSrc && (
+        <iframe title="Your location" src={mapSrc} className="w-full h-72 rounded-lg border mb-4" loading="lazy" />
+      )}
+
+      {tab === 'nearby' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {NEARBY.map((n) => (
+            <a
+              key={n.query}
+              href={nearbyUrl(n.query)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 rounded-lg border border-pink-200 p-4 hover:bg-pink-50 text-pink-700 font-medium"
             >
-              <tab.icon className="h-5 w-5" />
-              <span>{tab.label}</span>
-            </button>
+              <n.icon className="h-5 w-5" /> {n.label} <ExternalLink className="h-4 w-4 opacity-60" />
+            </a>
           ))}
         </div>
-
-        <div className="bg-gray-50 rounded-lg p-4 mb-4">
-          <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
-            <GoogleMap
-              mapContainerStyle={mapContainerStyle}
-              center={location}
-              zoom={14}
-            >
-              <Marker position={location} />
-              {directions && <DirectionsRenderer directions={directions} />}
-            </GoogleMap>
-          </LoadScript>
+      ) : (
+        <div className="space-y-3">
+          <input
+            value={dest}
+            onChange={(e) => setDest(e.target.value)}
+            placeholder="Where are you going?"
+            className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+          />
+          <select value={mode} onChange={(e) => setMode(e.target.value)} className="w-full p-2 border border-gray-300 rounded bg-white">
+            <option value="walking">Walking</option>
+            <option value="driving">Driving</option>
+            <option value="transit">Public transport</option>
+          </select>
+          <a
+            href={dest.trim() ? routeUrl() : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!dest.trim()}
+            className={`flex items-center justify-center gap-2 rounded-lg py-2 px-4 font-semibold text-white ${
+              dest.trim() ? 'bg-pink-600 hover:bg-pink-700' : 'bg-pink-300 pointer-events-none'
+            }`}
+          >
+            <Navigation className="h-5 w-5" /> Open directions in Google Maps
+          </a>
+          <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
+            <li>Prefer main, well-lit roads even if the route is a bit longer.</li>
+            <li>Share your live location with a trusted person before you start.</li>
+            <li>Keep your phone charged and avoid wearing both earphones.</li>
+          </ul>
         </div>
-
-        {activeTab === 'services' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {nearbyPlaces.map((place, index) => (
-              <div
-                key={index}
-                className="bg-white p-4 rounded-lg shadow border border-gray-100 hover:shadow-md transition-shadow duration-200"
-              >
-                <h3 className="font-semibold text-gray-800">{place.name}</h3>
-                <p className="text-gray-600 text-sm">{place.distance}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }
 
 export default EmergencyServices
-

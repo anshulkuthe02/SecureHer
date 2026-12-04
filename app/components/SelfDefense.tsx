@@ -1,40 +1,36 @@
-const videos = [
-  { id: 'dQw4w9WgXcQ', title: 'Basic Self-Defense Moves' },
-  { id: 'KVpxP3ZZtAc', title: 'Women\'s Self-Defense Techniques' },
-  { id: 'T7aNSRoDCmg', title: 'Street Smart Self-Defense' },
-  { id: 'pLjvqyfnqKI', title: 'Krav Maga for Women' },
-  { id: 'Gx3_x6RH1J4', title: 'Situational Awareness Tips' },
-  { id: 'T61ENi_DR_w', title: 'Pepper Spray Usage Guide' },
+import { ExternalLink, PlayCircle } from 'lucide-react'
+
+const topics = [
+  { title: 'Basic self-defense moves', query: 'basic self defense techniques for women' },
+  { title: 'Escaping wrist grabs', query: 'how to escape wrist grab self defense women' },
+  { title: 'Situational awareness', query: 'situational awareness tips for women safety' },
+  { title: 'Using a personal alarm / pepper spray', query: 'how to use pepper spray safely' },
+  { title: 'Krav Maga for beginners', query: 'krav maga for women beginners' },
+  { title: 'Staying safe in cabs & public transport', query: 'women safety tips cab public transport' },
 ]
 
-const SelfDefense = () => {
-  return (
+const SelfDefense = () => (
+  <div>
+    <h2 className="text-2xl font-bold mb-1 text-pink-600">Self Defense</h2>
+    <p className="text-sm text-gray-600 mb-4">Opens a YouTube search so you always see current, popular tutorials.</p>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {videos.map((video) => (
+      {topics.map((t) => (
         <a
-          key={video.id}
-          href={`https://www.youtube.com/watch?v=${video.id}`}
+          key={t.title}
+          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(t.query)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="group"
+          className="group bg-white rounded-lg shadow-md p-6 flex flex-col gap-3 transition-transform duration-300 hover:scale-105"
         >
-          <div className="bg-white rounded-lg shadow-md overflow-hidden transition-transform duration-300 ease-in-out transform group-hover:scale-105">
-            <img
-              src={`https://img.youtube.com/vi/${video.id}/0.jpg`}
-              alt={video.title}
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-4">
-              <h3 className="text-lg font-semibold text-gray-800 group-hover:text-pink-600 transition-colors duration-300">
-                {video.title}
-              </h3>
-            </div>
-          </div>
+          <PlayCircle className="h-10 w-10 text-pink-500" aria-hidden />
+          <h3 className="text-lg font-semibold text-gray-800 group-hover:text-pink-600">{t.title}</h3>
+          <span className="text-sm text-gray-500 flex items-center gap-1">
+            Watch on YouTube <ExternalLink className="h-4 w-4" />
+          </span>
         </a>
       ))}
     </div>
-  )
-}
+  </div>
+)
 
 export default SelfDefense
-
